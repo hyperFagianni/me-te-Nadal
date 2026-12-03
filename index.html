@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#fbcfe8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Me &amp; Te 💗</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💗</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Caveat:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="locked">
+
+  <!-- particelle di sfondo (petali, fiocchi, cuori) -->
+  <div id="sky" aria-hidden="true"></div>
+  <div id="fx" aria-hidden="true"></div>
+
+  <!-- ═══════════ LUCCHETTO ═══════════ -->
+  <section class="page" id="lock">
+    <div class="card animate-pop">
+      <div class="card-inner">
+        <div class="cat-wrap animate-float">
+          <img src="gif/pin.gif" alt="" class="cat-gif" id="lock-gif" />
+        </div>
+        <h1 class="lock-title">Me &amp; Te</h1>
+        <form class="pin-form" id="pin-form" autocomplete="off">
+          <label class="field-label" for="pin">il tuo pin del telefono</label>
+          <input
+            id="pin" class="field-input pin-input" type="password"
+            inputmode="numeric" pattern="[0-9]*" maxlength="8"
+            placeholder="••••" autocomplete="off" required />
+          <p class="pin-msg" id="pin-msg" aria-live="polite"></p>
+          <button type="submit" class="btn-yes btn-full">accedi</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ BUSTA ═══════════ -->
+  <section class="page hidden" id="intro">
+    <div class="intro-wrap">
+      <p class="intro-hint">c’è una lettera per te</p>
+      <button class="envelope" id="envelope" aria-label="Apri la busta">
+        <span class="env-back"></span>
+        <span class="env-letter">
+          <span class="env-letter-text">
+            <strong>Ciao amore 💌</strong>
+            questo è il nostro album: tutti i momenti che abbiamo passato insieme, uno dopo l’altro, come un viaggio.
+          </span>
+        </span>
+        <span class="env-front"></span>
+        <span class="env-flap"></span>
+        <span class="env-seal">💗</span>
+      </button>
+      <p class="intro-tap animate-bounce" id="intro-tap">tocca la busta</p>
+      <button class="btn-yes hidden" id="start-btn">iniziamo il viaggio ✈️</button>
+    </div>
+  </section>
+
+  <!-- ═══════════ ALBUM ═══════════ -->
+  <main id="album" class="hidden">
+
+    <!-- barra in alto -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-inner">
+        <span class="topbar-title">Me &amp; Te</span>
+        <span class="topbar-chapter" id="topbar-chapter">si parte</span>
+      </div>
+      <div class="topbar-progress"><span id="topbar-fill"></span></div>
+    </header>
+
+    <!-- copertina -->
+    <section class="cover">
+      <div class="cover-polaroids" id="cover-polaroids"></div>
+      <h1 class="cover-title">Me <span>&amp;</span> Te</h1>
+      <p class="cover-sub">il nostro album dei ricordi, per <span class="her-name"></span></p>
+      <div class="stats" id="stats"></div>
+      <p class="scroll-hint">scorri giù <span class="animate-bounce">👇</span></p>
+    </section>
+
+    <!-- percorso -->
+    <div class="journey" id="journey">
+      <svg class="road" id="road" aria-hidden="true">
+        <path id="road-bg" />
+        <path id="road-fg" />
+      </svg>
+      <div class="traveler" id="traveler" aria-hidden="true">💗</div>
+      <div id="chapters"></div>
+    </div>
+
+    <!-- pacco regalo con le foto sparse -->
+    <section class="gift-section reveal" id="gift-section">
+      <div class="section-head">
+        <span class="chip">🎁 sorpresa</span>
+        <h2>Momenti sparsi</h2>
+        <p>Alcune foto non hanno una data, ma non per questo valgono meno. Apri il regalo e pescane una alla volta.</p>
+      </div>
+      <div class="table" id="table"></div>
+      <button class="gift" id="gift" aria-label="Apri il regalo">
+        <span class="gift-lid"><span class="gift-bow">🎀</span></span>
+        <span class="gift-box"></span>
+      </button>
+      <p class="gift-count" id="gift-count"></p>
+    </section>
+
+    <!-- passaporto -->
+    <section class="passport-section reveal" id="passport-section">
+      <div class="section-head">
+        <span class="chip">🛂 passaporto</span>
+        <h2>I nostri timbri</h2>
+        <p>Tocca un timbro per tornare a quel viaggio.</p>
+      </div>
+      <div class="passport" id="passport"></div>
+    </section>
+
+    <!-- lettera finale -->
+    <section class="page finale" id="finale">
+      <div class="card card-letter reveal">
+        <div class="card-triangle"></div>
+        <div class="card-inner card-inner-letter">
+          <div class="img-circle-wrap animate-float">
+            <img src="gif/orsetti.gif" alt="" class="cat-gif" loading="lazy" />
+          </div>
+          <div class="letter-body" id="letter"></div>
+          <div class="hold-wrap">
+            <button class="hold-heart" id="hold-heart" aria-label="Tieni premuto il cuore">
+              <svg viewBox="0 0 100 100" class="hold-ring"><circle cx="50" cy="50" r="46" /></svg>
+              <span class="hold-emoji">❤️</span>
+            </button>
+            <p class="hold-hint" id="hold-hint">tieni premuto il cuore</p>
+          </div>
+          <div class="final-reveal hidden" id="final-reveal">
+            <div class="cat-wrap animate-float"><img src="gif/cuoricione.gif" alt="" class="cat-gif" /></div>
+            <h2 class="final-title">Ti amo, <span class="her-name"></span> 🎄</h2>
+            <button class="btn-okay" id="restart">rifai il viaggio ↑</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- lightbox -->
+  <div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true">
+    <button class="lb-close" id="lb-close" aria-label="Chiudi">✕</button>
+    <div class="lb-stage" id="lb-stage"></div>
+    <p class="lb-cap" id="lb-cap"></p>
+    <div class="lb-nav">
+      <button id="lb-prev" aria-label="Precedente">‹</button>
+      <span id="lb-count"></span>
+      <button id="lb-next" aria-label="Successiva">›</button>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

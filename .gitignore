@@ -1,0 +1,5 @@
+# Originali delle foto: pesanti (~137 MB) e con i dati GPS nei metadati.
+# Il sito usa le versioni ottimizzate e senza metadati in /img e /video.
+foto/
+__pycache__/
+.vercel
