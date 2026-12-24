@@ -18,7 +18,7 @@
 
 window.ALBUM = {
   her: 'Pippi',
-  pinHash: '1oyw0u8', // hash del pin (non scrivere il pin in chiaro)
+  pinHash: '4tuwj7', // hash del pin (non scrivere il pin in chiaro)
 
   chapters: [
     {

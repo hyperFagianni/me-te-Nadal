@@ -41,8 +41,10 @@
     f.addEventListener('animationend', () => f.remove());
   }
   if (!reduced) {
-    for (let i = 0; i < 14; i++) spawnFlake();
-    setInterval(spawnFlake, 900);
+    // sul telefono meno particelle, per tenere fluido lo scorrimento
+    const small = matchMedia('(hover: none), (max-width: 699px)').matches;
+    for (let i = 0; i < (small ? 6 : 14); i++) spawnFlake();
+    setInterval(spawnFlake, small ? 2600 : 900);
   }
 
   const HEARTS = ['💗', '💖', '💕', '❤️', '✨'];
@@ -84,8 +86,11 @@
 
   const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (_) { /* niente */ } };
 
-  // cuoricini dove tocchi
-  document.addEventListener('pointerdown', (e) => {
+  // cuoricini dove tocchi (solo tocco vero, non quando si scorre)
+  let tapX = 0, tapY = 0;
+  document.addEventListener('pointerdown', (e) => { tapX = e.clientX; tapY = e.clientY; }, { passive: true });
+  document.addEventListener('pointerup', (e) => {
+    if (Math.hypot(e.clientX - tapX, e.clientY - tapY) > 10) return;
     if (document.body.classList.contains('locked')) return;
     if (e.target.closest('button, input, .polaroid, .lightbox, .stamp, .envelope')) return;
     burstHearts(e.clientX, e.clientY, 5);
@@ -153,8 +158,9 @@
   function showAlbum() {
     document.body.classList.remove('locked');
     album.classList.remove('hidden');
-    window.scrollTo(0, 0);
+    album.scrollTop = 0;
     if (!built) { built = true; build(); }
+    album.focus({ preventScroll: true });
   }
 
   function photoCount() {
@@ -232,9 +238,9 @@
       img.alt = item.cap || '';
       img.decoding = 'async';
       img.draggable = false;
+      if (!opts.eager) img.loading = 'lazy';
       if (opts.defer) img.dataset.src = 'img/' + item.src;
       else img.src = 'img/' + item.src;
-      if (!opts.eager) img.loading = 'lazy';
       ph.appendChild(img);
       if (item.live) {
         const b = el('button', 'live-btn', '◉ LIVE');
@@ -351,7 +357,8 @@
           const k = Math.min(pos, 3);
           c.style.transform = `translate(${(ci % 2 ? 1 : -1) * k * 3}px, ${k * 7}px) rotate(${rots[ci]}deg) scale(${1 - k * 0.035})`;
         }
-        c.style.opacity = pos > 4 ? 0 : 1;
+        c.style.opacity = pos > 3 ? 0 : 1;
+        c.style.visibility = pos > 3 ? 'hidden' : 'visible';
         if (pos < 3) load(c);
       });
       count.textContent = `${order[0] + 1} / ${n}`;
@@ -580,7 +587,7 @@
     btn.addEventListener('pointercancel', stop);
     btn.addEventListener('contextmenu', (e) => e.preventDefault());
 
-    $('#restart').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    $('#restart').addEventListener('click', () => album.scrollTo({ top: 0, behavior: 'smooth' }));
   }
 
   /* ═════════════ Lightbox ═════════════ */
@@ -592,12 +599,10 @@
     lbItems = items; lbIdx = i;
     renderLb();
     lb.classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
   }
   function closeLb() {
     lb.classList.add('hidden');
     lbStage.innerHTML = '';
-    document.body.style.overflow = '';
   }
   function renderLb() {
     const it = lbItems[lbIdx];
@@ -658,6 +663,15 @@
     }, { threshold: 0.12 });
     $$('.chapter, .interlude, #gift-section, #passport-section, .finale .card').forEach((n) => io.observe(n));
 
+    // poco prima che una sezione arrivi: carica le foto e fa partire le animazioni
+    const nearIO = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        en.target.classList.toggle('near', en.isIntersecting);
+        if (en.isIntersecting) $$('img[loading="lazy"]', en.target).forEach((im) => { im.loading = 'eager'; });
+      });
+    }, { root: album, rootMargin: '100% 0px' });
+    $$('.chapter, .interlude, #finale').forEach((n) => nearIO.observe(n));
+
     videoIO = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
         const v = en.target;
@@ -674,13 +688,17 @@
   const road = $('#road');
   const roadBg = $('#road-bg');
   const roadFg = $('#road-fg');
+  const roadClip = $('#road-clip');
+  const roadTop = $('#road-top');
   const traveler = $('#traveler');
   const journey = $('#journey');
-  let roadLen = 0, samples = [];
+  let roadH = 0, samples = [];
 
   function drawRoad() {
     const W = journey.clientWidth, H = journey.scrollHeight;
     if (!W || !H) return;
+    measure();
+    roadH = H;
     const jTop = journey.getBoundingClientRect().top;
     const pts = [{ x: W / 2, y: 0 }];
     $$('.stop', journey).forEach((s) => {
@@ -693,19 +711,16 @@
       const a = pts[i - 1], b = pts[i], dy = (b.y - a.y) * 0.5;
       d += ` C${a.x},${a.y + dy} ${b.x},${b.y - dy} ${b.x},${b.y}`;
     }
-    road.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    road.setAttribute('width', W);
-    road.setAttribute('height', H);
+    [road, roadTop].forEach((s) => s.setAttribute('viewBox', `0 0 ${W} ${H}`));
     roadBg.setAttribute('d', d);
     roadFg.setAttribute('d', d);
-    roadLen = roadFg.getTotalLength();
-    roadFg.style.strokeDasharray = roadLen;
+    const roadLen = roadFg.getTotalLength();
     samples = [];
     const N = 600;
     for (let i = 0; i <= N; i++) {
       const l = (roadLen * i) / N;
       const pt = roadFg.getPointAtLength(l);
-      samples.push({ l, x: pt.x, y: pt.y });
+      samples.push({ x: pt.x, y: pt.y });
     }
     onScroll();
   }
@@ -716,7 +731,10 @@
     let t;
     const later = () => { clearTimeout(t); t = setTimeout(drawRoad, 150); };
     addEventListener('resize', later);
-    if ('ResizeObserver' in window) new ResizeObserver(later).observe($('#chapters'));
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(later);
+      ['#chapters', '#gift-section', '#finale'].forEach((s) => ro.observe($(s)));
+    }
   }
 
   const topbar = $('#topbar');
@@ -724,37 +742,59 @@
   const chLabel = $('#topbar-chapter');
   let ticking = false;
 
+  // misure fatte una volta sola, così durante lo scorrimento non si ricalcola il layout
+  let marks = [], maxScroll = 0, viewH = 0, journeyTop = 0;
+  let curLabel = '', curShow = null, curTravel = null;
+  function measure() {
+    const base = album.scrollTop - album.getBoundingClientRect().top;
+    const top = (n) => n.getBoundingClientRect().top + base;
+    viewH = album.clientHeight;
+    maxScroll = album.scrollHeight - viewH;
+    journeyTop = top(journey);
+    marks = $$('.chapter').map((c) => [top(c), c.dataset.label]);
+    marks.push(
+      [top($('#gift-section')), '🎁 momenti sparsi'],
+      [top($('#passport-section')), '🛂 i nostri timbri'],
+      [top($('#finale')), '💌 per te'],
+    );
+  }
+
   function onScroll() {
     ticking = false;
     if (album.classList.contains('hidden')) return;
-    const y = scrollY, vh = innerHeight;
-    topbar.classList.toggle('show', y > vh * 0.6);
-    const max = document.documentElement.scrollHeight - vh;
-    fill.style.width = (max > 0 ? (y / max) * 100 : 0) + '%';
+    const y = album.scrollTop, vh = viewH;
+    const show = y > vh * 0.6;
+    if (show !== curShow) { curShow = show; topbar.classList.toggle('show', show); }
+    fill.style.transform = `scaleX(${maxScroll > 0 ? Math.min(1, Math.max(0, y / maxScroll)) : 0})`;
 
     // capitolo corrente
     let label = 'si parte';
-    for (const c of $$('.chapter')) {
-      if (c.getBoundingClientRect().top < vh * 0.5) label = c.dataset.label; else break;
-    }
-    if ($('#gift-section').getBoundingClientRect().top < vh * 0.5) label = '🎁 momenti sparsi';
-    if ($('#passport-section').getBoundingClientRect().top < vh * 0.5) label = '🛂 i nostri timbri';
-    if ($('#finale').getBoundingClientRect().top < vh * 0.5) label = '💌 per te';
-    chLabel.textContent = label;
+    for (const [t, l] of marks) { if (t - y < vh * 0.5) label = l; else break; }
+    if (label !== curLabel) { curLabel = label; chLabel.textContent = label; }
 
     // percorso: il cuore segue il centro dello schermo
     if (samples.length) {
-      const target = y + vh * 0.55 - (journey.getBoundingClientRect().top + y);
+      const target = y + vh * 0.55 - journeyTop;
       let lo = 0, hi = samples.length - 1;
       while (lo < hi) { const mid = (lo + hi) >> 1; if (samples[mid].y < target) lo = mid + 1; else hi = mid; }
-      const s = samples[lo];
-      roadFg.style.strokeDashoffset = roadLen - (target <= 0 ? 0 : s.l);
-      traveler.style.left = s.x + 'px';
-      traveler.style.top = s.y + 'px';
-      traveler.style.opacity = target > 0 && target < samples[samples.length - 1].y ? 1 : 0;
+      const b = samples[lo], a = samples[Math.max(0, lo - 1)];
+      const f = b.y > a.y ? Math.min(1, Math.max(0, (target - a.y) / (b.y - a.y))) : 1;
+      const px = a.x + (b.x - a.x) * f, py = a.y + (b.y - a.y) * f;
+      const hide = roadH - (target <= 0 ? 0 : py);
+      roadClip.style.transform = `translate3d(0, ${-hide}px, 0)`;
+      roadTop.style.transform = `translate3d(0, ${hide}px, 0)`;
+      traveler.style.transform = `translate3d(${px}px, ${py}px, 0) translate(-50%, -50%)`;
+      const travel = target > 0 && target < roadH;
+      if (travel !== curTravel) { curTravel = travel; traveler.style.opacity = travel ? 1 : 0; }
     }
   }
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  album.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+
+  // schermate che non scorrono: il trascinamento non deve arrivare al browser
+  [lock, intro, lb, topbar].forEach((n) => n.addEventListener('touchmove', (e) => {
+    if (e.touches.length > 1 || !e.cancelable || e.target.closest('video')) return;
+    if (n.scrollHeight <= n.clientHeight + 1) e.preventDefault();
+  }, { passive: false }));
 
   /* ═════════════ Avvio ═════════════ */
   let already = false;

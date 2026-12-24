@@ -27,11 +27,11 @@
         </div>
         <h1 class="lock-title">Me &amp; Te</h1>
         <form class="pin-form" id="pin-form" autocomplete="off">
-          <label class="field-label" for="pin">il tuo pin del telefono</label>
+          <label class="field-label" for="pin">la tua password + la mia</label>
           <input
             id="pin" class="field-input pin-input" type="password"
-            inputmode="numeric" pattern="[0-9]*" maxlength="8"
-            placeholder="••••" autocomplete="off" required />
+            inputmode="numeric" pattern="[0-9]*" maxlength="10"
+            placeholder="••••••••••" autocomplete="off" required />
           <p class="pin-msg" id="pin-msg" aria-live="polite"></p>
           <button type="submit" class="btn-yes btn-full">accedi</button>
         </form>
@@ -61,16 +61,16 @@
   </section>
 
   <!-- ═══════════ ALBUM ═══════════ -->
-  <main id="album" class="hidden">
+  <!-- barra in alto -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <span class="topbar-title">Me &amp; Te</span>
+      <span class="topbar-chapter" id="topbar-chapter">si parte</span>
+    </div>
+    <div class="topbar-progress"><span id="topbar-fill"></span></div>
+  </header>
 
-    <!-- barra in alto -->
-    <header class="topbar" id="topbar">
-      <div class="topbar-inner">
-        <span class="topbar-title">Me &amp; Te</span>
-        <span class="topbar-chapter" id="topbar-chapter">si parte</span>
-      </div>
-      <div class="topbar-progress"><span id="topbar-fill"></span></div>
-    </header>
+  <main id="album" class="hidden" tabindex="-1">
 
     <!-- copertina -->
     <section class="cover">
@@ -85,8 +85,10 @@
     <div class="journey" id="journey">
       <svg class="road" id="road" aria-hidden="true">
         <path id="road-bg" />
-        <path id="road-fg" />
       </svg>
+      <div class="road road-clip" id="road-clip" aria-hidden="true">
+        <svg class="road" id="road-top"><path id="road-fg" /></svg>
+      </div>
       <div class="traveler" id="traveler" aria-hidden="true">💗</div>
       <div id="chapters"></div>
     </div>
